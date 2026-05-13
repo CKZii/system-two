@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>System.Two Boss Battle</title>
+
+<style>
+
+body{
+  margin:0;
+  background:black;
+  overflow:hidden;
+  font-family:monospace;
+  color:#00eaff;
+}
+
+#game{
+  width:100%;
+  height:100vh;
+  position:relative;
+}
+
+/* PLAYER */
+.player{
+  position:absolute;
+  bottom:20px;
+  left:50px;
+  font-size:30px;
+}
+
+/* BOSS */
+.enemy{
+  position:absolute;
+  bottom:20px;
+  right:120px;
+  font-size:40px;
+  text-align:center;
+  transition:transform 0.1s;
+}
+
+#bossName{
+  font-size:14px;
+  color:#00eaff;
+  text-shadow:0 0 10px #00eaff;
+  margin-bottom:5px;
+  animation:flicker 1s infinite;
+}
+
+@keyframes flicker{
+  0%{opacity:1;}
+  50%{opacity:0.5;}
+  100%{opacity:1;}
+}
+
+@keyframes pulse{
+
+  0%{
+    transform:scale(1);
+  }
+
+  50%{
+    transform:scale(1.2);
+  }
+
+  100%{
+    transform:scale(1);
+  }
+
+}
+
+/* HP BAR */
+#bossHPContainer{
+  position:absolute;
+  top:20px;
+  right:20px;
+  width:250px;
+  border:2px solid #00eaff;
+  padding:8px;
+}
+
+#bossHPOuter{
+  width:100%;
+  height:14px;
+  border:1px solid #00eaff;
+}
+
+#bossHP{
+  width:100%;
+  height:100%;
+  background:#00eaff;
+}
+
+/* BULLET */
+.bullet{
+  position:absolute;
+  font-size:20px;
+}
+
+/* PUZZLE */
+#puzzle{
+  display:none;
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  border:2px solid #00eaff;
+  padding:20px;
+  background:black;
+  text-align:center;
+  width:520px;
+  box-shadow:0 0 20px #00eaff;
+}
+
+/* SECRET TERMINAL */
+#secretEnding{
+  display:none;
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  border:2px solid #00eaff;
+  padding:25px;
+  background:black;
+  width:650px;
+  text-align:left;
+  box-shadow:0 0 20px #00eaff;
+}
+
+#secretEnding pre{
+  white-space:pre-wrap;
+  color:#00eaff;
+  font-size:15px;
+}
+
+input{
+  background:black;
+  border:1px solid #00eaff;
+  color:#00eaff;
+  padding:10px;
+  width:300px;
+}
+
+button{
+  background:black;
+  border:1px solid #00eaff;
+  color:#00eaff;
+  padding:10px;
+  cursor:pointer;
+}
+
+button:hover{
+  background:#001f26;
+}
+
+.glow{
+  text-shadow:0 0 10px #00eaff;
+}
+
+.fade{
+  animation:fadein 2s;
+}
+
+@keyframes fadein{
+  from{opacity:0;}
+  to{opacity:1;}
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+  <!-- PLAYER -->
+  <div class="player" id="player">🤖</div>
+
+  <!-- BOSS -->
+  <div class="enemy" id="enemy">
+
+    <div id="bossName">
+      System.Two
+    </div>
+
+    👾
+
+  </div>
+
+  <!-- HP -->
+  <div id="bossHPContainer">
+
+    <div style="margin-bottom:5px;">
+      FINAL BOSS : System.Two
+    </div>
+
+    <div id="bossHPOuter">
+      <div id="bossHP"></div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- PUZZLE -->
+<div id="puzzle">
+
+<h2 class="glow">🔐 .NET Developer Verification</h2>
+
+<pre>
+
+var two =
+Enumerable.Range(1, 32)
+.Where(x => x % 2 == 0)
+.Count();
+
+Console.WriteLine(
+  Math.Pow(two, 2)
+);
+
+</pre>
+
+<p>
+What is the final output?
+</p>
+
+<input id="answer">
+
+<br><br>
+
+<button onclick="checkPuzzle()">
+ENTER
+</button>
+
+<br><br>
+
+<p>
+💡 hidden developers know there is always another command...
+</p>
+
+<input
+id="secretCode"
+placeholder='Console.WriteLine("...")'
+>
+
+<br><br>
+
+<button onclick="checkSecret()">
+RUN
+</button>
+
+<p id="result"></p>
+
+</div>
+
+<!-- SECRET ENDING -->
+<div id="secretEnding" class="fade">
+
+<h2 class="glow">
+💙 SECRET ENDING UNLOCKED
+</h2>
+
+<pre>
+
+> booting emotions.dll ...
+
+> loading hidden variable...
+
+string person = "Two";
+
+while(alive)
+{
+    Console.WriteLine(
+      "You matter more than you think."
+    );
+}
+
+--------------------------------------
+
+Dear Two,
+
+You solve problems
+like they're puzzles.
+
+You hide feelings
+inside logic.
+
+You pretend to be fine
+while carrying entire worlds
+inside your head.
+
+But someone noticed.
+
+Someone stayed.
+
+And someone loves you.
+
+From: CK.💙
+
+</pre>
+
+</div>
+
+<script>
+
+/* ========= PLAYER ========= */
+
+let player = document.getElementById("player");
+let enemy = document.getElementById("enemy");
+
+let x = 50;
+let y = 20;
+
+let velocityY = 0;
+let isJumping = false;
+
+/* ========= BOSS ========= */
+
+let enemyHP = 20;
+let enemyY = 20;
+let direction = 1;
+
+/* ========= MOVEMENT ========= */
+
+document.addEventListener("keydown", function(e){
+
+  if(e.code === "ArrowRight") x += 20;
+
+  if(e.code === "ArrowLeft") x -= 20;
+
+  if(e.code === "ArrowUp" && !isJumping){
+
+    velocityY = 15;
+    isJumping = true;
+
+  }
+
+  if(e.code === "Space") shoot();
+
+  player.style.left = x + "px";
+
+});
+
+/* ========= BOSS MOVEMENT ========= */
+
+setInterval(() => {
+
+  enemyY += direction * 2;
+
+  if(enemyY >= 220){
+    direction = -1;
+  }
+
+  if(enemyY <= 20){
+    direction = 1;
+  }
+
+  enemy.style.bottom = enemyY + "px";
+
+},30);
+
+/* ========= GRAVITY ========= */
+
+setInterval(() => {
+
+  if(isJumping){
+
+    y += velocityY;
+
+    velocityY -= 1;
+
+    if(y <= 20){
+
+      y = 20;
+      isJumping = false;
+
+    }
+
+    player.style.bottom = y + "px";
+
+  }
+
+},30);
+
+/* ========= SHOOT ========= */
+
+function shoot(){
+
+  let bullet = document.createElement("div");
+
+  bullet.className = "bullet";
+  bullet.innerHTML = "⚡";
+
+  let bulletX = x + 30;
+  let bulletY = y + 10;
+
+  bullet.style.left = bulletX + "px";
+  bullet.style.bottom = bulletY + "px";
+
+  document.getElementById("game")
+    .appendChild(bullet);
+
+  let interval = setInterval(() => {
+
+    bulletX += 12;
+
+    bullet.style.left = bulletX + "px";
+
+    let enemyRect =
+      enemy.getBoundingClientRect();
+
+    let bulletRect =
+      bullet.getBoundingClientRect();
+
+    /* COLLISION */
+
+    if(
+
+      bulletRect.right > enemyRect.left &&
+      bulletRect.left < enemyRect.right &&
+      bulletRect.bottom > enemyRect.top &&
+      bulletRect.top < enemyRect.bottom
+
+    ){
+
+      enemyHP--;
+
+      /* UPDATE HP */
+
+      document.getElementById("bossHP")
+      .style.width =
+      (enemyHP / 20 * 100) + "%";
+
+      /* HIT EFFECT */
+
+      enemy.style.transform = "scale(1.2)";
+
+      setTimeout(() => {
+
+        enemy.style.transform = "scale(1)";
+
+      },100);
+
+      bullet.remove();
+      clearInterval(interval);
+
+      /* BOSS DEFEATED */
+
+      if(enemyHP <= 0){
+
+        enemy.innerHTML = `
+
+        <div id="bossName">
+        System.Two
+        </div>
+
+        <div style="
+        font-size:60px;
+        text-shadow:0 0 20px #00eaff;
+        animation:pulse 1s infinite;
+        ">
+        💙
+        </div>
+
+        `;
+
+        setTimeout(() => {
+
+          document.getElementById("puzzle")
+          .style.display = "block";
+
+        },700);
+
+      }
+
+    }
+
+    /* REMOVE BULLET */
+
+    if(bulletX > window.innerWidth){
+
+      bullet.remove();
+      clearInterval(interval);
+
+    }
+
+  },30);
+
+}
+
+/* ========= NORMAL PUZZLE ========= */
+
+function checkPuzzle(){
+
+  const ans =
+    document.getElementById("answer")
+    .value
+    .trim();
+
+  const result =
+    document.getElementById("result");
+
+  // correct answer = 256
+
+  if(ans === "256"){
+
+    result.innerHTML =
+    "💙 Access Granted, Two";
+
+    setTimeout(() => {
+
+      alert(
+        "🎉 SYSTEM.TWO DEFEATED\n\n" +
+        "Happy Birthday Two 💙"
+      );
+
+    },800);
+
+  }else{
+
+    result.innerHTML =
+    "❌ Wrong. Think like a .NET developer.";
+
+  }
+
+}
+
+/* ========= SECRET ENDING ========= */
+
+function checkSecret(){
+
+  const secret =
+    document.getElementById("secretCode")
+    .value
+    .trim();
+
+  if(
+    secret ===
+    'Console.WriteLine("29051991")'
+  ){
+
+    document.getElementById("puzzle")
+    .style.display = "none";
+
+    document.getElementById("secretEnding")
+    .style.display = "block";
+
+  }
+
+}
+
+</script>
+
+</body>
+</html>
